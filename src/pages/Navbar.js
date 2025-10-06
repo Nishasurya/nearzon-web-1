@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from "react";
-import { Row, Col, Image, Input, Button, Popover, Menu, Card, Slider, Typography, } from "antd";
+import React, { useEffect, useState, useContext } from "react";
+import { Row, Col, Image, Input, Button, Popover, Menu, Card, Slider, Typography, Badge } from "antd";
 
 import { EnvironmentOutlined } from "@ant-design/icons";
-
+import { CartContext } from "../CartContext";
 import { useNavigate } from "react-router-dom";
 import { SearchOutlined, ShoppingCartOutlined } from "@ant-design/icons";
 import near from "../assets/img/near.jpg"
@@ -12,8 +12,9 @@ import ShopServ from "../service/ShopServ"
 const { Meta } = Card;
 const { Title, Text } = Typography;
 const Home = () => {
+  const { cartCount } = useContext(CartContext);
   const [open, setOpen] = useState(false);
-  const [shops,setShops]=useState([])
+  const [shops, setShops] = useState([])
   const [radius, setRadius] = useState(7);
   const navigate = useNavigate()
 
@@ -25,26 +26,26 @@ const Home = () => {
     navigate("/login")
   }
 
-  const fetchShop = async()=>{
-    const params={
+  const fetchShop = async () => {
+    const params = {
 
     }
     try {
-      const response= await ShopServ.index(params)
+      const response = await ShopServ.index(params)
       setShops(response)
-      
+
     } catch (error) {
-      
+
     }
   }
 
- 
 
 
-  useEffect(()=>{
+
+  useEffect(() => {
     fetchShop()
-   
-  },[])
+
+  }, [])
 
   const content = (
     <div
@@ -127,7 +128,7 @@ const Home = () => {
       </div>
     </div>
   );
-  
+
 
 
 
@@ -189,30 +190,26 @@ const Home = () => {
         </Col>
 
         {/* Cart Button */}
-        <Col xs={24} sm={4} md={5} style={{ textAlign: "center" }}>
+        <Col xs={24} sm={4} md={3} style={{ textAlign: "center" }}>
           <Row gutter={[10, 10]}>
             <Col>
               <Button
-            icon={<ShoppingCartOutlined />}
-            type="default"
-            style={{ marginTop: "10px", width: "100px" }}
-            onClick={handleSellerLogin}
-          >
-            Sign In
-          </Button>
+                icon={<ShoppingCartOutlined />}
+                type="default"
+                style={{ marginTop: "10px", width: "100px" }}
+                onClick={handleSellerLogin}
+              >
+                Sign In
+              </Button>
               {/* <Link to="/user/dashboard" style={{ color: "#1890ff", fontWeight: "500" }}>
                 Sign In
               </Link> */}
             </Col>
 
             <Col>
-              <Button
-                icon={<ShoppingCartOutlined />}
-                type="default"
-                style={{ marginTop: "10px", width: "100px" }}
-              >
-                Cart
-              </Button>
+              <Badge count={cartCount} offset={[0, 0]} style={{marginTop:"10px",}} size="3px">
+                <ShoppingCartOutlined style={{ fontSize: "20px", cursor: "pointer",marginTop:"15px" }} />
+              </Badge>
             </Col>
           </Row>
         </Col>
@@ -285,7 +282,7 @@ const Home = () => {
       </Row>
 
 
-     
+
     </>
   );
 };
