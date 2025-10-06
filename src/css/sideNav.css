@@ -1,0 +1,31 @@
+/* SideNav.css */
+
+/* Sidebar background */
+.sidenav {
+  background-color: #1e3a8a; /* blue background for sidebar */
+
+}
+
+/* Active parent item */
+.custom-sidenav .ant-menu-item-selected {
+  background-color: pink !important; /* active item pink */
+  color: white !important;
+}
+
+/* Active submenu title */
+.custom-sidenav .ant-menu-submenu-title-selected {
+  background-color: pink !important; /* active submenu pink */
+  color: white !important;
+}
+
+/* Active submenu item */
+.custom-sidenav .ant-menu-submenu-selected .ant-menu-item-selected {
+  background-color: pink !important;
+  color: white !important;
+}
+
+/* Hover effect for all menu items */
+.custom-sidenav .ant-menu-item:hover,
+.custom-sidenav .ant-menu-submenu-title:hover {
+  background-color: #ffc0cb; /* lighter pink on hover */
+}

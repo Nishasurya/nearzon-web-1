@@ -1,0 +1,23 @@
+/* TopNav */
+.topnav {
+    display: flex;
+    align-items: center;
+    height: 60px;
+    background-color: #001529;
+    color: white;
+    padding: 0 20px;
+    font-size: 18px;
+    font-weight: 500;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.topnav button {
+    font-size: 24px;
+    margin-right: 20px;
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+}
