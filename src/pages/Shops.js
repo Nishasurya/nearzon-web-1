@@ -65,35 +65,53 @@ const ShopPage = () => {
 
             <div style={{ display: "flex", gap: "20px", marginTop: "20px" }}>
                 {/* Sidebar Filters */}
-                <aside style={{ width: "250px" }}>
-                    <Card>
-                        <Title level={4}>Filters</Title>
-                        <Input
-                            placeholder="Search by name"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            style={{ marginBottom: "10px" }}
-                        />
-                        <Input
-                            placeholder="Enter zipcode"
-                            type="number"
-                            value={zipcode}
-                            onChange={(e) => setZipcode(e.target.value)}
-                            style={{ marginBottom: "10px" }}
-                        />
+              <aside style={{ width: "250px" }}>
+  <Card
+    style={{
+      display: "flex",
+      flexDirection: "column", // 👈 column layout
+      gap: "10px", // space between items
+      padding: "20px",
+    }}
+  >
+    <Title level={4} style={{ marginBottom: "10px" }}>
+      Filters
+    </Title>
 
-                        <Button
-                            type="primary"
-                            onClick={applyFilters}
-                            style={{ width: "100%", marginBottom: "10px" }}
-                        >
-                            Apply
-                        </Button>
-                        <Button onClick={resetFilters} style={{ width: "100%" }}>
-                            Reset
-                        </Button>
-                    </Card>
-                </aside>
+    {/* Search by Name */}
+    <Input
+      placeholder="Search by name"
+      value={name}
+      onChange={(e) => setName(e.target.value)}
+    />
+
+    {/* Zipcode Filter */}
+    <Input
+    style={{marginTop:"10px"}}
+      placeholder="Enter zipcode"
+      type="number"
+      value={zipcode}
+      onChange={(e) => setZipcode(e.target.value)}
+    />
+
+    {/* Buttons */}
+    <div style={{ display: "flex", flexDirection: "column", gap: "8px",marginTop:"10px" }}>
+      <Button
+        style={{ backgroundColor: "green", color: "white" }}
+        onClick={applyFilters}
+      >
+        Apply
+      </Button>
+      <Button
+        style={{ backgroundColor: "red", color: "white" }}
+        onClick={resetFilters}
+      >
+        Reset
+      </Button>
+    </div>
+  </Card>
+</aside>
+
 
                 {/* Shops Grid */}
                 <div style={{ flex: 1 }}>

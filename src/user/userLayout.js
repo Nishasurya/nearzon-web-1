@@ -14,7 +14,11 @@ const UserLayout = () => {
   // Menu Items
   const UserItems = [
     { label: "Dashboard", key: "admin-dashboard", path: "/user/dashboard" },
-    { label: "Products", key: "manage-products", path: "/user/products" },
+    { label: "Products", key: "manage-products",
+      children:[
+         { label: "Product Setup", key: "product-setup", path: "/user/product-setup" },
+      ]
+    },
     {
       label: "Shop",
       key: "shop",

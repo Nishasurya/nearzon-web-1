@@ -1,113 +1,135 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { Input, Button, Card, Row, Col, Select, Typography } from "antd";
-import { useParams, useNavigate } from "react-router-dom";
-import ProductServ from "../service/ProductServ"; // Your service to fetch products
-import Navbar from "../pages/Navbar"
+import { useParams } from "react-router-dom";
+import ProductServ from "../service/ProductServ";
+import Navbar from "../pages/Navbar";
+import { CartContext } from "../CartContext";
+
 const { Title } = Typography;
 const { Option } = Select;
 const { Meta } = Card;
 
 const ShopDetails = () => {
   const [products, setProducts] = useState([]);
+  const [originalProducts, setOriginalProducts] = useState([]); // store unfiltered products
   const [name, setName] = useState("");
   const [category, setCategory] = useState("");
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [categories, setCategories] = useState([]);
   const { shopId } = useParams();
+  const { addToCart } = useContext(CartContext);
 
+  // ✅ Fetch products from backend
+  const fetchProducts = async () => {
+    try {
+      const response = await ProductServ.single(shopId);
+      setProducts(response || []);
+      setOriginalProducts(response || []);
 
+      // Extract unique categories dynamically
+      const uniqueCats = [...new Set(response.map((p) => p.category))];
+      setCategories(uniqueCats);
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
   useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const response = await ProductServ.single(shopId);
-        setProducts(response || []);
-      } catch (err) {
-        console.error(err);
-      }
-    };
     fetchProducts();
   }, [shopId]);
 
+  // ✅ Apply filters
   const applyFilters = () => {
-    let filtered = [...products];
-    if (name) filtered = filtered.filter(p => p.name.toLowerCase().includes(name.toLowerCase()));
-    if (category) filtered = filtered.filter(p => p.category === category);
-    if (minPrice) filtered = filtered.filter(p => p.price >= Number(minPrice));
-    if (maxPrice) filtered = filtered.filter(p => p.price <= Number(maxPrice));
+    let filtered = [...originalProducts];
+
+    if (name) filtered = filtered.filter((p) =>
+      p.name.toLowerCase().includes(name.toLowerCase())
+    );
+    if (category) filtered = filtered.filter((p) => p.category === category);
+    if (minPrice) filtered = filtered.filter((p) => p.price >= Number(minPrice));
+    if (maxPrice) filtered = filtered.filter((p) => p.price <= Number(maxPrice));
+
     setProducts(filtered);
   };
 
+  // ✅ Reset filters
   const resetFilters = () => {
     setName("");
     setCategory("");
     setMinPrice("");
     setMaxPrice("");
-
+    setProducts(originalProducts);
   };
 
   return (
     <>
-      <Navbar></Navbar>
+      <Navbar />
       <div style={{ display: "flex", gap: "20px", padding: "20px" }}>
         {/* Sidebar Filters */}
-       <aside style={{ width: "250px" }}>
-  <h3>Filters</h3>
-  <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-    {/* Search by Name */}
-    <Input
-      placeholder="Search by name"
-      value={name}
-      onChange={(e) => setName(e.target.value)}
-    />
+        <aside style={{ width: "250px" }}>
+          <h3>Filters</h3>
+          <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+            {/* Search by Name */}
+            <Input
+              placeholder="Search by name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
 
-    {/* Category Filter */}
-    <Select
-      value={category}
-      onChange={(value) => setCategory(value)}
-      placeholder="Select category"
-      style={{ width: "100%" }}
-    >
-      <Option value="">All Categories</Option>
-      <Option value="grocery">Grocery</Option>
-      <Option value="restaurant">Restaurant</Option>
-      <Option value="pharmacy">Pharmacy</Option>
-      <Option value="bakery">Bakery</Option>
-      {/* If you also want dynamic categories */}
-      {categories.map((cat) => (
-        <Option key={cat} value={cat}>{cat}</Option>
-      ))}
-    </Select>
+            {/* Category Filter */}
+            <Select
+              value={category}
+              onChange={(value) => setCategory(value)}
+              placeholder="Select category"
+              style={{ width: "100%" }}
+            >
+              <Option value="">All Categories</Option>
+              {categories.map((cat) => (
+                <Option key={cat} value={cat}>
+                  {cat}
+                </Option>
+              ))}
+            </Select>
 
-    {/* Price Filters */}
-    <Input
-      type="number"
-      placeholder="Min Price"
-      value={minPrice}
-      onChange={(e) => setMinPrice(e.target.value)}
-    />
-    <Input
-      type="number"
-      placeholder="Max Price"
-      value={maxPrice}
-      onChange={(e) => setMaxPrice(e.target.value)}
-    />
+            {/* Price Filters */}
+            <Input
+              type="number"
+              placeholder="Min Price"
+              value={minPrice}
+              onChange={(e) => setMinPrice(e.target.value)}
+            />
+            <Input
+              type="number"
+              placeholder="Max Price"
+              value={maxPrice}
+              onChange={(e) => setMaxPrice(e.target.value)}
+            />
 
-    {/* Buttons */}
-    <Button type="primary" onClick={applyFilters}>Apply</Button>
-    <Button onClick={resetFilters}>Reset</Button>
-  </div>
-</aside>
+            {/* Buttons */}
+            <Button
+              style={{ backgroundColor: "green", color: "white" }}
+              onClick={applyFilters}
+            >
+              Apply
+            </Button>
+            <Button
+              style={{ backgroundColor: "red", color: "white" }}
+              onClick={resetFilters}
+            >
+              Reset
+            </Button>
+          </div>
+        </aside>
 
         {/* Product Grid */}
         <div style={{ flex: 1 }}>
-          <Title level={5}>🛒 Products for {shopId}</Title>
+          <Title level={5}>🛒 Products for Shop ID: {shopId}</Title>
           {products.length === 0 && <p>No products available.</p>}
 
-          <Row gutter={[10, 10]}>
+          <Row gutter={[16, 16]}>
             {products.map((product) => (
-              <Col xs={24} sm={12} md={4} lg={6} key={product.id}>
+              <Col xs={24} sm={12} md={5}  key={product.id}>
                 <Card
                   hoverable
                   style={{
@@ -119,14 +141,13 @@ const ShopDetails = () => {
                     flexDirection: "column",
                     justifyContent: "space-between",
                     height: "100%",
-                    width:"80%"
                   }}
                   cover={
                     <img
                       alt={product.name}
                       src={product.imageUrl}
                       style={{
-                        height: "130px",
+                        height: "150px",
                         objectFit: "cover",
                         borderTopLeftRadius: "15px",
                         borderTopRightRadius: "15px",
@@ -144,7 +165,13 @@ const ShopDetails = () => {
                 >
                   <Meta
                     title={
-                      <span style={{ fontWeight: "bold", fontSize: "16px", color: "#333" }}>
+                      <span
+                        style={{
+                          fontWeight: "bold",
+                          fontSize: "16px",
+                          color: "#333",
+                        }}
+                      >
                         {product.name}
                       </span>
                     }
@@ -166,8 +193,11 @@ const ShopDetails = () => {
                       </div>
                     }
                   />
+
+                  {/* ✅ Add to Cart (fixed) */}
                   <Button
                     type="primary"
+                    onClick={() => addToCart(product)} // only single product
                     style={{
                       marginTop: "15px",
                       width: "100%",
@@ -183,14 +213,12 @@ const ShopDetails = () => {
                     Add to Cart
                   </Button>
                 </Card>
-
               </Col>
             ))}
           </Row>
         </div>
       </div>
     </>
-
   );
 };
 
